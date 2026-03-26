@@ -12,26 +12,6 @@ groups:
       summary: "NGINX service is down"
       description: "The NGINX endpoint failed the probe for more than 10 seconds."
 
-  # ⚠️ NGINX CONTAINER HIGH CPU (from cAdvisor)
-  - alert: NginxHighCPU
-    expr: rate(container_cpu_usage_seconds_total{name="nginx"}[2m]) * 100 > 80
-    for: 1m
-    labels:
-      severity: warning
-    annotations:
-      summary: "High CPU usage in NGINX container"
-      description: "The NGINX container is using more than 80% CPU for over 1 minute."
-
-  # ⚠️ NGINX CONTAINER HIGH MEMORY (from cAdvisor)
-  - alert: NginxHighMemory
-    expr: (container_memory_usage_bytes{name="nginx"} / container_spec_memory_limit_bytes{name="nginx"}) * 100 > 80
-    for: 2m
-    labels:
-      severity: warning
-    annotations:
-      summary: "High memory usage in NGINX container"
-      description: "The NGINX container memory usage exceeded 80% for more than 2 minutes."
-
   # 🔴 NGINX UNHEALTHY (from Blackbox Exporter)
   - alert: NginxServiceUnhealthy
     expr: probe_success{job="nginx"} == 0
@@ -54,13 +34,13 @@ groups:
 
   # ⚙️ SYSTEM HIGH CPU (from Node Exporter)
   - alert: SystemHighCPU
-    expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+    expr: (100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)) > 95
     for: 2m
     labels:
       severity: warning
     annotations:
       summary: "High system CPU usage"
-      description: "Host CPU usage is above 90% for over 2 minutes."
+      description: "Host CPU usage is above 95% for over 2 minutes."
 
   # ⚙️ SYSTEM HIGH MEMORY (from Node Exporter)
   - alert: SystemHighMemory
